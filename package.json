@@ -1,6 +1,6 @@
 {
   "name": "Projeto-Celere",
-  "version": "9.2.0",
+  "version": "9.3.0",
   "description": "An Electron application with React",
   "main": "./out/main/index.js",
   "author": "example.com",
@@ -60,7 +60,8 @@
       {
         "provider": "github",
         "owner": "rauldantass",
-        "repo": "Projeto-Celere"      }
+        "repo": "Projeto-Celere"
+      }
     ],
     "win": {
       "target": "nsis",

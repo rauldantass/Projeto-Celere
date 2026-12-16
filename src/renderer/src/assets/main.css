@@ -2283,3 +2283,278 @@ option {
 .loteItemTitulo { margin: 0; font-weight: 700; font-size: 14px; }
 .loteItemInfo { margin: 2px 0 0; font-size: 13px; color: var(--text-soft); }
 .loteItemFalha { margin: 2px 0 0; font-size: 12px; color: var(--perigo); word-break: break-word; }
+<<<<<<< HEAD
+=======
+
+
+/* =========================================================
+   AGENDA > ESTENDER BLOQUEIOS
+   ========================================================= */
+
+.moduleTile.vermelho {
+  border-bottom-color: var(--perigo);
+}
+.moduleTile.vermelho .moduleIcon {
+  color: #b23636;
+  background: var(--perigo-bg);
+}
+.moduleTile.vermelho strong {
+  color: #a02f2f;
+}
+
+.extBloqueios {
+  max-width: 980px;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.extAjuda {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-soft);
+  line-height: 1.45;
+}
+
+.extPasso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.extPasso h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--azul-800);
+}
+
+.extPasso h2 span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--azul-600);
+  color: #fff;
+  font-size: 12px;
+}
+
+.extDesativado {
+  opacity: 0.55;
+}
+
+.extLinha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.extLinha label,
+.extTipo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.extLinha small,
+.extTipo small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.extLinha .inputData {
+  margin: 0;
+  width: 180px;
+}
+
+.extDica {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.extModelo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.extModeloDia {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.extModeloDia > strong {
+  flex: 0 0 150px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.extModeloDia small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.extChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.extChip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--azul-100);
+  color: var(--azul-800);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.extProgresso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--azul-500);
+  border-radius: var(--radius-sm);
+  background: var(--azul-50);
+  color: var(--azul-800);
+  font-size: 14px;
+}
+
+.extErro {
+  padding: 10px 14px;
+  border: 1px solid var(--perigo);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--perigo-bg);
+  color: #8f2a2a;
+  font-size: 14px;
+}
+
+.extResumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.extResumo > div {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--verde-500);
+  border-radius: var(--radius-sm);
+}
+
+.extResumo > div.aviso {
+  border-left-color: var(--aviso);
+  background: var(--aviso-bg);
+}
+
+.extResumo strong {
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.extResumo small {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.extTipo select {
+  height: 36px;
+  max-width: 360px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.extTabela {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.extDia {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 7px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+.extDia:last-child {
+  border-bottom: none;
+}
+
+.extDia > strong {
+  flex: 0 0 150px;
+}
+
+.extDia small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.extDia.semAgenda {
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.extOcupadas {
+  font-style: normal;
+  color: var(--aviso);
+  font-weight: 600;
+  cursor: help;
+}
+
+.extAplicar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.extResultado p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.extFalhas {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--perigo);
+  background: var(--perigo-bg);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.extFalhas ul {
+  margin: 6px 0;
+  padding-left: 18px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+>>>>>>> a69bbae (Quarto commit)

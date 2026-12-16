@@ -10,6 +10,10 @@ const titulos = {
     "/agendarcoletas": "Agendar coletas",
     "/filas": "Filas de atendimento",
     "/analytics": "Relatórios",
+<<<<<<< HEAD
+=======
+    "/agenda": "Agenda",
+>>>>>>> a69bbae (Quarto commit)
     "/testandopesquisa": "Pesquisa",
 }
 

@@ -757,6 +757,34 @@ app.whenReady().then(async () => {
 
 
 
+<<<<<<< HEAD
+=======
+  //BLOQUEIO ADMINISTRATIVO EM LOTE (varias vagas de um mesmo dia numa unica chamada)
+  //Diferente do "bloqueio-adm-unico", este devolve o resultado para a tela saber se funcionou
+  ipcMain.handle("bloqueio-adm-lote", async (event, dados) => {
+    const ses = session.fromPartition("persist:saude-session");
+
+    try {
+      const response = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/Agenda/AgendarAdm`,  {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+          "Referer": "https://sistema.saudepublica.digital/celere.embudasartes/Pep/Agenda/AgendamentoAdmInicialToMaster"
+        },
+        body: JSON.stringify(dados)
+      })
+
+      return { ok: response.ok, status: response.status }
+    } catch (error) {
+      console.error("Erro no bloqueio em lote:", error)
+      return { ok: false, status: 0, erro: error.message }
+    }
+  })
+
+
+
+>>>>>>> a69bbae (Quarto commit)
   //get na pagina de filas de atendimento
   ipcMain.handle("get-filas-page", async (event) => {
     const ses = session.fromPartition("persist:saude-session");

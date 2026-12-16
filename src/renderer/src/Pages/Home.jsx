@@ -9,11 +9,19 @@ import { testForKillSwitch } from '../../services/dbcursor.js'
 import HasUpdate from "./HasUpdate.jsx"
 import "../assets/main.css"
 import EasterEggs, { DrSusEgg, FRASES_DR_SUS } from '../components/EasterEggs.jsx'
+<<<<<<< HEAD
 import { UserRound, LogIn, CalendarCheck, FlaskConical, ListOrdered, MonitorPlay, ChartColumn, Lock } from 'lucide-react'
+=======
+import { UserRound, LogIn, CalendarCheck, FlaskConical, ListOrdered, MonitorPlay, ChartColumn, Lock, CalendarRange } from 'lucide-react'
+>>>>>>> a69bbae (Quarto commit)
 
 
 //informações da versao
 const patchNotesGreen = [
+<<<<<<< HEAD
+=======
+	"Novo: em Agendar coletas, botão \"Importar vários PDFs\" para agendar coletas de exames de vários dias de uma só vez",
+>>>>>>> a69bbae (Quarto commit)
 	"Novo: em Consultar Agendas, botão \"Importar vários PDFs\" para marcar consultas de vários dias de uma só vez",
 	"Melhorias visuais na pagina Agendar Consultas",
 	"Agora ao serem resolvidos, os erros saem da lista de erros dinamicamente",
@@ -251,10 +259,17 @@ function Home() {
 									<strong>Painel</strong>
 									<span className="moduleDesc">Painel de chamadas para exibir na TV da recepção.</span>
 								</button>
+<<<<<<< HEAD
 								<button className="moduleTile vermelho" onClick={() => navigate('/ConsultarPacientes')}>
 									<span className="moduleIcon"><FlaskConical size={22} /></span>
 									<strong>Agenda</strong>
 									<span className="moduleDesc">Montagem e Bloquieo de Agenda.</span>
+=======
+								<button className="moduleTile vermelho" onClick={() => navigate('/Agenda')}>
+									<span className="moduleIcon"><CalendarRange size={22} /></span>
+									<strong>Agenda</strong>
+									<span className="moduleDesc">Estenda os bloqueios de horários de um profissional para o restante da agenda.</span>
+>>>>>>> a69bbae (Quarto commit)
 								</button>
 							</>
 						: 

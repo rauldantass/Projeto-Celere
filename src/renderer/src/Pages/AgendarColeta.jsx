@@ -24,6 +24,11 @@ export default function AgendarColeta () {
     const [nomeArquivoPdf, setNomeArquivoPdf] = useState("")
     const [erroPdf, setErroPdf] = useState("")
     const inputPdfRef = useRef(null)
+<<<<<<< HEAD
+=======
+    const inputLoteRef = useRef(null)
+    const [lote, setLote] = useState({ ativo: false, atual: "", total: 0, resultados: [] })
+>>>>>>> a69bbae (Quarto commit)
 
 
     const getDadosLogin = async () => {
@@ -55,9 +60,61 @@ export default function AgendarColeta () {
         setListaDeColetas(listaDeColetas)
     }
 
+<<<<<<< HEAD
     const importarPdf = async (event) => {
 
         //ALERTA
+=======
+    // Lê um PDF e devolve a data e a lista de pacientes (nome + CNS) encontrados nele
+    const lerPacientesDoPdf = async (file) => {
+        const arrayBuffer = await file.arrayBuffer()
+        const resultado = await window.electron.extrairTextoPdf(new Uint8Array(arrayBuffer))
+
+        if (!resultado?.sucesso) {
+            throw new Error(resultado?.erro || "Não foi possível extrair o texto do PDF.")
+        }
+
+        if (typeof resultado.texto !== "string") {
+            throw new Error("O PDF não retornou texto para leitura.")
+        }
+
+        const textoPdf = resultado.texto.replace(/\r/g, "")
+        const correspondenciaData = textoPdf.match(/Data:\s*(\d{2})\/(\d{2})\/(\d{4})/i)
+        let dataPdf = ""
+        if (correspondenciaData) {
+            const [, dia, mes, ano] = correspondenciaData
+            const dataValidada = new Date(Number(ano), Number(mes) - 1, Number(dia))
+            if (
+                dataValidada.getFullYear() === Number(ano) &&
+                dataValidada.getMonth() === Number(mes) - 1 &&
+                dataValidada.getDate() === Number(dia)
+            ) {
+                dataPdf = `${dia}/${mes}/${ano}`
+            }
+        }
+
+        const cnsEncontrados = [...textoPdf.matchAll(/(?:^|\n)\s*(\d{2}:\d{2})\s+([^\n]+)[\s\S]*?(?=\n\s*\d{2}:\d{2}\s|$)/g)]
+            .map((bloco) => {
+                return {
+                    nome: bloco[2].split(/\s+\(/)[0].trim(),
+                    cns: bloco[0].match(/CNS\s*:\s*(\d{15})/i)?.[1] || "Nao informado",
+                }
+            })
+        const cnsUnicos = cnsEncontrados.filter((paciente, index, pacientes) =>
+            paciente.cns === "Nao informado" ||
+            pacientes.findIndex((item) => item.cns === paciente.cns) === index
+        )
+
+        if (cnsUnicos.length === 0) {
+            throw new Error("Nenhum CNS foi encontrado no PDF.")
+        }
+        cnsUnicos.sort((a, b) => a.nome.localeCompare(b.nome))
+
+        return { data: dataPdf, pacientes: cnsUnicos }
+    }
+
+    const importarPdf = async (event) => {
+>>>>>>> a69bbae (Quarto commit)
 
         const file = event.target.files[0]
         event.target.value = ""
@@ -66,6 +123,7 @@ export default function AgendarColeta () {
         setNomeArquivoPdf(file.name)
         setErroPdf("")
         setListaCnsPdf("")
+<<<<<<< HEAD
 
         try {
             const arrayBuffer = await file.arrayBuffer()
@@ -112,6 +170,13 @@ export default function AgendarColeta () {
             }
             cnsUnicos.sort((a, b) => a.nome.localeCompare(b.nome))
             setListaCnsPdf(cnsUnicos)   
+=======
+        setLote({ ativo: false, atual: "", total: 0, resultados: [] })
+
+        try {
+            const { data: dataPdf, pacientes } = await lerPacientesDoPdf(file)
+            setListaCnsPdf(pacientes)
+>>>>>>> a69bbae (Quarto commit)
             if (dataPdf) {
                 setDataSelecionada(dataPdf)
             } else {
@@ -121,7 +186,93 @@ export default function AgendarColeta () {
             console.error("Erro ao importar CNSs do PDF:", error)
             setErroPdf(error.message || "Não foi possível importar os CNSs do PDF.")
         }
+<<<<<<< HEAD
         
+=======
+
+    }
+
+    // Importa vários PDFs (um por dia) e agenda as coletas de todos, um paciente por vez.
+    // Usa a data de cada PDF e o mesmo CRM informado na tela.
+    const importarVariosPdfs = async (event) => {
+        const arquivos = Array.from(event.target.files || [])
+        event.target.value = ""
+        if (arquivos.length === 0 || lote.ativo) return
+
+        setListaCnsPdf([])
+        setNomeArquivoPdf("")
+        setErroPdf("")
+
+        const resultados = []
+        const jaAgendados = new Set() // evita agendar o mesmo CNS duas vezes no mesmo dia
+        let ultimaData = ""
+        setLote({ ativo: true, atual: "", total: arquivos.length, resultados: [] })
+
+        try {
+            for (let i = 0; i < arquivos.length; i++) {
+                const arquivo = arquivos[i]
+                const resultado = { arquivo: arquivo.name, data: "", status: "erro", mensagem: "", agendados: 0, pulados: 0, falhas: [] }
+                resultados.push(resultado)
+                setLote((prev) => ({ ...prev, atual: `${i + 1}/${arquivos.length} - ${arquivo.name}`, resultados: [...resultados] }))
+
+                try {
+                    const { data, pacientes } = await lerPacientesDoPdf(arquivo)
+                    if (!data) {
+                        throw new Error("Não foi encontrada uma data válida no PDF.")
+                    }
+                    resultado.data = data
+                    ultimaData = data
+
+                    for (const paciente of pacientes) {
+                        if (paciente.cns === "Nao informado") {
+                            resultado.falhas.push({ nome: paciente.nome, cns: paciente.cns, motivo: "CNS não informado no PDF" })
+                            continue
+                        }
+
+                        const chave = `${data}|${paciente.cns}`
+                        if (jaAgendados.has(chave)) {
+                            resultado.pulados++
+                            continue
+                        }
+                        jaAgendados.add(chave)
+
+                        try {
+                            const resposta = await coletasControler.AgendarColetaDeExameGenerico(paciente.cns, conselhoMedico, data)
+                            if (resposta?.mensagem?.Sucesso === true) {
+                                resultado.agendados++
+                            } else {
+                                resultado.falhas.push({ nome: paciente.nome, cns: paciente.cns, motivo: "O sistema não confirmou o agendamento" })
+                            }
+                        } catch (err) {
+                            console.error("Erro ao agendar coleta do lote:", err)
+                            resultado.falhas.push({ nome: paciente.nome, cns: paciente.cns, motivo: "CNS não encontrado ou erro ao agendar" })
+                        }
+                        setLote((prev) => ({ ...prev, resultados: [...resultados] }))
+                    }
+
+                    resultado.status = resultado.falhas.length > 0 ? "parcial" : "ok"
+                } catch (error) {
+                    console.error("Erro ao processar PDF do lote:", error)
+                    resultado.status = "erro"
+                    resultado.mensagem = error.message || "Erro ao processar o PDF."
+                }
+
+                setLote((prev) => ({ ...prev, resultados: [...resultados] }))
+            }
+        } finally {
+            setLote((prev) => ({ ...prev, ativo: false, atual: "" }))
+        }
+
+        // mostra na lista da esquerda quem está agendado no último dia importado
+        if (ultimaData) {
+            try {
+                setDataSelecionada(ultimaData)
+                setListaDeColetas(await coletasControler.getAgendaDeColetasDia(ultimaData))
+            } catch (err) {
+                console.error("Erro ao atualizar a lista de coletas:", err)
+            }
+        }
+>>>>>>> a69bbae (Quarto commit)
     }
 
 
@@ -188,6 +339,17 @@ export default function AgendarColeta () {
                         onChange={importarPdf}
                         style={{display: "none"}}
                     />
+<<<<<<< HEAD
+=======
+                    <input
+                        ref={inputLoteRef}
+                        type="file"
+                        accept=".pdf,application/pdf"
+                        multiple
+                        onChange={importarVariosPdfs}
+                        style={{display: "none"}}
+                    />
+>>>>>>> a69bbae (Quarto commit)
 
                     
 
@@ -225,6 +387,42 @@ Caso contrário, ele será agendado para o médico com ID 1.
                     >
                         Importar CNSs de PDF
                     </button>
+<<<<<<< HEAD
+=======
+                    <button
+                        type="button"
+                        disabled={lote.ativo}
+                        style={{marginTop: 8}}
+                        onClick={() => {
+                            const confirmar = window.confirm(`
+!!!IMPORTANTE!!!
+
+Importar vários PDFs de uma vez
+
+Selecione todos os PDFs (um por dia). Cada PDF será agendado
+automaticamente na data que consta nele, um paciente por vez.
+
+Importe cada conjunto de PDFs apenas uma vez.
+Se importar o mesmo PDF novamente, poderá solicitar coletas
+duplicadas para os mesmos pacientes.
+
+O mesmo CNS repetido no mesmo dia é agendado só uma vez.
+
+CRM atual: ${conselhoMedico === "" ? "*NAO INFORMADO*" : conselhoMedico}
+
+Se ainda não informou o CRM do médico solicitante,
+cancele a seleção dos arquivos antes de importar.
+Caso contrário, eles serão agendados para o médico com ID 1.
+                            `);
+
+                            if (confirmar) {
+                                inputLoteRef.current?.click();
+                            }
+                        }}
+                    >
+                        {lote.ativo ? "Importando..." : "Importar vários PDFs"}
+                    </button>
+>>>>>>> a69bbae (Quarto commit)
                 </div>
                 
 
@@ -261,6 +459,46 @@ Caso contrário, ele será agendado para o médico com ID 1.
 
                 <div className="configs flex-center" style={{flexDirection: "column", justifyContent: "flex-start", overflowY: "auto", height: "100%", padding: 10, wdith: "45%"}}>
                     {
+<<<<<<< HEAD
+=======
+                        (lote.ativo || lote.resultados.length > 0) ?
+                        <div className="loteImportacao" style={{width: "100%"}}>
+                            <div className="loteImportacaoTopo">
+                                <strong>
+                                    {lote.ativo
+                                        ? `Importando ${lote.atual}`
+                                        : `Importação concluída: ${lote.resultados.length} PDF(s)`}
+                                </strong>
+                                {!lote.ativo && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setLote({ ativo: false, atual: "", total: 0, resultados: [] })}
+                                    >
+                                        Limpar
+                                    </button>
+                                )}
+                            </div>
+                            {lote.resultados.map((resultado, index) => (
+                                <div key={`${resultado.arquivo}-${index}`} className={`loteItem loteItem-${resultado.status}`}>
+                                    <p className="loteItemTitulo">
+                                        {resultado.data && <span>{resultado.data} · </span>}
+                                        {resultado.arquivo}
+                                    </p>
+                                    <p className="loteItemInfo">
+                                        {resultado.status === "erro"
+                                            ? resultado.mensagem
+                                            : `${resultado.agendados} agendado(s) · ${resultado.pulados} repetido(s) · ${resultado.falhas.length} com erro`}
+                                    </p>
+                                    {resultado.falhas.map((falha, i) => (
+                                        <p className="loteItemFalha" key={`${falha.cns}-${i}`}>
+                                            {falha.nome} · CNS {falha.cns} — {falha.motivo}
+                                        </p>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                        :
+>>>>>>> a69bbae (Quarto commit)
                         listaCnsPdf.length == 0 ? "Aguardando Pdf" : 
                         listaCnsPdf.map((entry, index) => {
                             return(

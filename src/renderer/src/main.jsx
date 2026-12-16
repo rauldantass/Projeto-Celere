@@ -12,6 +12,10 @@ import Analytics from './Pages/Analytics'
 import AgendarColeta from './Pages/AgendarColeta'
 import Filas from './Pages/Filas'
 import Painel from './Pages/Painel'
+<<<<<<< HEAD
+=======
+import Agenda from './Pages/Agenda'
+>>>>>>> a69bbae (Quarto commit)
 
 
 const router = createHashRouter([
@@ -51,6 +55,13 @@ const router = createHashRouter([
     path: 'Painel',
     element: <Painel />,
   },
+<<<<<<< HEAD
+=======
+  {
+    path: 'Agenda',
+    element: <Agenda />,
+  },
+>>>>>>> a69bbae (Quarto commit)
 
 ])
 

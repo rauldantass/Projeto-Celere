@@ -33,6 +33,10 @@ if (process.contextIsolated) {
     buscaRecepcao: (dados) => ipcRenderer.invoke('busca-recepcao', dados),
     getOpcoesBloqueio: (dados) => ipcRenderer.invoke('get-opcoes-bloqueio', dados),
     bloqueioADMUnico: (dados) => ipcRenderer.invoke('bloqueio-adm-unico', dados),
+<<<<<<< HEAD
+=======
+    bloqueioADMLote: (dados) => ipcRenderer.invoke('bloqueio-adm-lote', dados),
+>>>>>>> a69bbae (Quarto commit)
     getVersion: () => ipcRenderer.invoke('get-version'),
     getDadosFormatados: () => ipcRenderer.invoke('get-dados-formatados'),
     extrairTextoPdf: (pdfBuffer) => ipcRenderer.invoke('extrair-texto-pdf', pdfBuffer),
