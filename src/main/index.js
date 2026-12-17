@@ -30,6 +30,19 @@ let dadosLoginFormatados
 let hasUpdate = false
 
 const baseUrl = "https://sistema.saudepublica.digital"
+let cidadeSelecionada = ''
+
+function getCelerePath(suffix = '') {
+  if (!/^[a-z0-9-]+$/.test(cidadeSelecionada)) {
+    throw new Error('Selecione uma cidade antes de fazer requisições ao Célere.')
+  }
+
+  return `/celere.${cidadeSelecionada}${suffix}`
+}
+
+function getCelereUrl(suffix = '') {
+  return `${baseUrl}${getCelerePath(suffix)}`
+}
 
 
 
@@ -175,6 +188,15 @@ app.whenReady().then(async () => {
     return await imprimirPdfBase64(base64);
   });
 
+  ipcMain.handle('selecionar-cidade', (_event, cidade) => {
+    if (typeof cidade !== 'string' || !/^[a-z0-9-]+$/.test(cidade)) {
+      throw new Error('Cidade selecionada inválida.')
+    }
+
+    cidadeSelecionada = cidade
+    return cidadeSelecionada
+  })
+
 
 
   //ENvia as info após o login
@@ -192,6 +214,11 @@ app.whenReady().then(async () => {
 
   // Abre a janela de login e vai pra celere
   ipcMain.on('open-login-page', () => {
+    if (!cidadeSelecionada) {
+      console.error('A janela de login não foi aberta porque nenhuma cidade foi selecionada.')
+      return
+    }
+
     const loginWindow = new BrowserWindow({
       width: 1100,
       height: 700,
@@ -209,7 +236,7 @@ app.whenReady().then(async () => {
       }
     })
 
-    loginWindow.loadURL(`${baseUrl}/celere.embudasartes`)
+    loginWindow.loadURL(getCelereUrl())
 
     loginWindow.webContents.on("did-finish-load", () => {
       // [REDACTED]
@@ -298,7 +325,7 @@ app.whenReady().then(async () => {
 
   //BUSCA PROFISSIONAL
   ipcMain.handle('buscar-profissional', async (event, dados) => {
-    const response = await buscarProfissional(dados)
+    const response = await buscarProfissional(dados, getCelereUrl())
     console.log(response)
     return response
   })
@@ -315,7 +342,7 @@ app.whenReady().then(async () => {
   //da get em todas as agendas na unidade logada
   ipcMain.handle('consultar-profissionais-com-agendas', async () => {
     const ses = session.fromPartition("persist:saude-session");
-    const agendasURL = `${baseUrl}/celere.embudasartes/Pep/Agenda/ConsultaAgendamentoInicialToMaster`
+    const agendasURL = getCelereUrl('/Pep/Agenda/ConsultaAgendamentoInicialToMaster')
 
     const resposta = await ses.fetch(agendasURL)
     const html = await resposta.text()
@@ -344,7 +371,7 @@ app.whenReady().then(async () => {
   //Request pra verificar horarios com agendamentos de um dia especifico
   ipcMain.handle('verificar-horarios-do-dia', async (event, dados) => {
     const ses = session.fromPartition("persist:saude-session");
-    const requestDiaEspeficico = `${baseUrl}/celere.embudasartes/Pep/Agenda/ConsultaListaHorariosAgendaProfissional`
+    const requestDiaEspeficico = getCelereUrl('/Pep/Agenda/ConsultaListaHorariosAgendaProfissional')
 
     const resposta = await ses.fetch(requestDiaEspeficico, {
       method: "POST",
@@ -390,7 +417,7 @@ app.whenReady().then(async () => {
     const ses = session.fromPartition("persist:saude-session");
 
     const cidadaoInfo = await ses.fetch(
-      `${baseUrl}/celere.embudasartes/CompartilhadoUsuario/BuscaUsuarioPorCartaoPesquisaUsuario`,
+      getCelereUrl('/CompartilhadoUsuario/BuscaUsuarioPorCartaoPesquisaUsuario'),
       {
         method: "POST",
         headers: {
@@ -440,7 +467,7 @@ app.whenReady().then(async () => {
 
 
     const response = await ses.fetch(
-      `${baseUrl}/celere.embudasartes/CompartilhadoProfissional/ListarProfissionalConselho`,
+      getCelereUrl('/CompartilhadoProfissional/ListarProfissionalConselho'),
       {
         method: "POST",
         headers: {
@@ -467,7 +494,7 @@ app.whenReady().then(async () => {
     const ses = session.fromPartition("persist:saude-session");
 
     const cidadaoInfo = await ses.fetch(
-      `${baseUrl}/celere.embudasartes/CompartilhadoUsuario/BuscaUsuarioPorCartaoPesquisaUsuario`,
+      getCelereUrl('/CompartilhadoUsuario/BuscaUsuarioPorCartaoPesquisaUsuario'),
       {
         method: "POST",
         headers: {
@@ -503,7 +530,7 @@ app.whenReady().then(async () => {
     // console.log("MAIN RECEBEU:", dados.seqAgenda);
     // console.log(JSON.stringify(dados, null, 2));
 
-    const resposta = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/Agenda/MarcarConsulta`, {
+    const resposta = await ses.fetch(getCelereUrl('/Pep/Agenda/MarcarConsulta'), {
       method: "POST",
       headers: {
           "Content-Type": "application/json",
@@ -536,7 +563,7 @@ app.whenReady().then(async () => {
     ipcMain.handle('iniciar-processo-agendamento-coleta', async (event, dados) => {
       const ses = session.fromPartition("persist:saude-session");
 
-      const resposta = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/Recepcao/SalvarRecepcao`, {
+      const resposta = await ses.fetch(getCelereUrl('/Pep/Recepcao/SalvarRecepcao'), {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -558,7 +585,7 @@ app.whenReady().then(async () => {
     ipcMain.handle('agendar-coleta-de-exame-generico', async (event, dados) => {
       const ses = session.fromPartition("persist:saude-session");
     
-      const resposta = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/SolicitacaoProcedimentos/SolicitarProcedimentos`, {
+      const resposta = await ses.fetch(getCelereUrl('/Pep/SolicitacaoProcedimentos/SolicitarProcedimentos'), {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -584,7 +611,7 @@ app.whenReady().then(async () => {
 
       const ses = session.fromPartition("persist:saude-session");
 
-      const resposta = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/AgendamentoColetaExame/CarregarAgendamentoColetaExame`, {
+      const resposta = await ses.fetch(getCelereUrl('/Pep/AgendamentoColetaExame/CarregarAgendamentoColetaExame'), {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -601,7 +628,7 @@ app.whenReady().then(async () => {
     ipcMain.handle('marcar-dia-coleta-do-exame-generico', async (event, dados) => {
       const ses = session.fromPartition("persist:saude-session");
 
-      const resposta = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/AgendamentoColetaExame/SalvarAgendamentoColeta`, {
+      const resposta = await ses.fetch(getCelereUrl('/Pep/AgendamentoColetaExame/SalvarAgendamentoColeta'), {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -648,7 +675,7 @@ app.whenReady().then(async () => {
     const ses = session.fromPartition("persist:saude-session");
 
 
-    const resposta = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/Agenda/ListaHorariosAgendaProfissionalParaRemanejar` ,  {
+    const resposta = await ses.fetch(getCelereUrl('/Pep/Agenda/ListaHorariosAgendaProfissionalParaRemanejar'),  {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -672,7 +699,7 @@ app.whenReady().then(async () => {
   //EXCLUIR UM UNICO AGENDAMENTO
   ipcMain.handle("deletar-agendamento-usuario", async (event, dados) => {
     const ses = session.fromPartition("persist:saude-session");
-    const resposta = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/Agenda/ExcluirAgendamento`,  {
+    const resposta = await ses.fetch(getCelereUrl('/Pep/Agenda/ExcluirAgendamento'),  {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -690,14 +717,13 @@ app.whenReady().then(async () => {
     const ses = session.fromPartition("persist:saude-session")
 
     const response = await ses.fetch(
-        `${baseUrl}/celere.embudasartes/Pep/Agenda/ListaHorariosAgendaProfissional`,
+        getCelereUrl('/Pep/Agenda/ListaHorariosAgendaProfissional'),
         {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 "X-Requested-With": "XMLHttpRequest",
-                "Referer":
-                    "https://sistema.saudepublica.digital/celere.embudasartes/Pep/Agenda/AgendamentoAdmInicialToMaster"
+                "Referer": getCelereUrl('/Pep/Agenda/AgendamentoAdmInicialToMaster')
             },
             body: JSON.stringify(dados)
         }
@@ -734,12 +760,12 @@ app.whenReady().then(async () => {
     // console.log(dados)
     // console.log(JSON.stringify(dados))
     
-    const response = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/Agenda/AgendarAdm`,  {
+    const response = await ses.fetch(getCelereUrl('/Pep/Agenda/AgendarAdm'),  {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-Requested-With": "XMLHttpRequest",
-        "Referer": "https://sistema.saudepublica.digital/celere.embudasartes/Pep/Agenda/AgendamentoAdmInicialToMaster"
+        "Referer": getCelereUrl('/Pep/Agenda/AgendamentoAdmInicialToMaster')
       },
       body: JSON.stringify(dados)
     })
@@ -763,12 +789,12 @@ app.whenReady().then(async () => {
     const ses = session.fromPartition("persist:saude-session");
 
     try {
-      const response = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/Agenda/AgendarAdm`,  {
+      const response = await ses.fetch(getCelereUrl('/Pep/Agenda/AgendarAdm'),  {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-Requested-With": "XMLHttpRequest",
-          "Referer": "https://sistema.saudepublica.digital/celere.embudasartes/Pep/Agenda/AgendamentoAdmInicialToMaster"
+          "Referer": getCelereUrl('/Pep/Agenda/AgendamentoAdmInicialToMaster')
         },
         body: JSON.stringify(dados)
       })
@@ -785,7 +811,7 @@ app.whenReady().then(async () => {
   //get na pagina de filas de atendimento
   ipcMain.handle("get-filas-page", async (event) => {
     const ses = session.fromPartition("persist:saude-session");
-    const response = await ses.fetch(`${baseUrl}/celere.embudasartes/Pep/Fila/FilaInicial`,  {
+    const response = await ses.fetch(getCelereUrl('/Pep/Fila/FilaInicial'),  {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -799,9 +825,13 @@ app.whenReady().then(async () => {
 
   //REQUEST GENERICO DE POST, MANDA UM JSON, RECEBE UM JSON
   ipcMain.handle("simple-post-request", async (event, url, dados) => {
-    
+    if (typeof url !== 'string' || !url.startsWith('/')) {
+      throw new Error('Endpoint inválido para simple-post-request.')
+    }
+
+    const endpoint = url.replace(/^\/celere\.[^/]+/i, '')
     const ses = session.fromPartition("persist:saude-session");
-    const response = await ses.fetch(`${baseUrl}${url}`,  {
+    const response = await ses.fetch(getCelereUrl(endpoint),  {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -866,13 +896,13 @@ app.whenReady().then(async () => {
   ipcMain.handle('busca-recepcao', async (event, dados) => {
     const ses = session.fromPartition("persist:saude-session");
 
-    const resposta = await ses.fetch(`${baseUrl}/celere.embudasartes/CompartilhadoUsuario/GridResultadoPesquisa`,  {
+    const resposta = await ses.fetch(getCelereUrl('/CompartilhadoUsuario/GridResultadoPesquisa'),  {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-Requested-With": "XMLHttpRequest",
         "Origin": "https://sistema.saudepublica.digital",
-        "Referer": "https://sistema.saudepublica.digital/celere.embudasartes/Pep/Recepcao/RecepcaoInicialToMaster"
+        "Referer": getCelereUrl('/Pep/Recepcao/RecepcaoInicialToMaster')
       },
       body: JSON.stringify(dados)
     })

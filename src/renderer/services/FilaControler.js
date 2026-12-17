@@ -6,7 +6,7 @@ async function getFilasPage() {
     const FAST_SessionId = await window.electron.getFastMedicSession();
 
     const url =
-        "/celere.embudasartes/Pep/Fila/BuscaPainelPorFilaAcaoDestino";
+        "/Pep/Fila/BuscaPainelPorFilaAcaoDestino";
 
     const dados = {
         session: FAST_SessionId
@@ -52,7 +52,7 @@ async function getPacientesFila(dadosDaFila) {
 
     dadosDaFila.session = fastSession;
 
-    const url = "/celere.embudasartes/Pep/Fila/BuscaPainelPorFilaUsuario";
+    const url = "/Pep/Fila/BuscaPainelPorFilaUsuario";
 
     const response = await window.electron.simplePostRequest(
         url,
@@ -195,7 +195,7 @@ async function tirarDaFila(dadosPacienteNaFila) {
     try {
         const fastSession = await window.electron.getFastMedicSession()
 
-        const url = "/celere.embudasartes/Pep/Fila/EncerrarFila"
+        const url = "/Pep/Fila/EncerrarFila"
 
         const dados = {
             "atendimento": {

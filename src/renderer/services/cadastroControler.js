@@ -21,7 +21,7 @@ export async function CadastrarUsuarioCNS(cns){
     }
 
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/CompartilhadoUsuario/InserirUsuario";
+    const endpoint = "/CompartilhadoUsuario/InserirUsuario";
 
     const response = await window.electron.simplePostRequest(endpoint, dadosFinais)
     const parsed = JSON.parse(JSON.parse(response))
@@ -42,7 +42,7 @@ export async function CadastrarUsuarioCNS(cns){
 export async function getInformaçoesUsandoCNS(cns){
 
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/CompartilhadoUsuario/CartaoUsuarioEmUso";
+    const endpoint = "/CompartilhadoUsuario/CartaoUsuarioEmUso";
 
     const dados = {
         "NumCartaoSaude":cns,
@@ -61,7 +61,7 @@ export async function getInformaçoesUsandoCNS(cns){
 export async function segundaChamadaCadSus(cns){
 
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/CompartilhadoDomicilio/DetalhesUsuarioCadSUS";
+    const endpoint = "/CompartilhadoDomicilio/DetalhesUsuarioCadSUS";
 
     const dados = {
         "numCartao":cns,

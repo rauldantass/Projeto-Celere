@@ -347,7 +347,7 @@ async function getAgendaDeColetasDia(data){
         "session": fastMedicSession
     }
 
-    const response = await window.electron.simplePostRequest("/celere.embudasartes/Pep/AgendamentoColetaExame/ListaUsuariosAgendados", dados)
+    const response = await window.electron.simplePostRequest("/Pep/AgendamentoColetaExame/ListaUsuariosAgendados", dados)
     const texto = (JSON.parse(JSON.parse(response)))
     return texto
     

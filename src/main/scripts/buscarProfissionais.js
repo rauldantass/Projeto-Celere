@@ -1,11 +1,11 @@
 
 import { session } from "electron"
 
-export async function buscarProfissional(dados) {
+export async function buscarProfissional(dados, celereUrl) {
     const ses = session.fromPartition("persist:saude-session");
 
     const response = await ses.fetch(
-    "https://sistema.saudepublica.digital/celere.embudasartes/CompartilhadoProfissional/GridResultadoPesquisa",
+    `${celereUrl}/CompartilhadoProfissional/GridResultadoPesquisa`,
         {
             method: "POST",
             headers: {

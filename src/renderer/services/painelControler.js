@@ -8,7 +8,7 @@
 async function ping() {
 
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/CompartilhadoServer/Ping"
+    const endpoint = "/CompartilhadoServer/Ping"
 
     const response = await window.electron.simplePostRequest(endpoint, {})
 
@@ -18,7 +18,7 @@ async function ping() {
 async function atualizaTempoEspera() {
 
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/Painel/Home/AtualizaLegendaTempoEspera"
+    const endpoint = "/Painel/Home/AtualizaLegendaTempoEspera"
 
     const response = await window.electron.simplePostRequest(endpoint, fastSession)
     return response
@@ -27,7 +27,7 @@ async function atualizaTempoEspera() {
 async function validaGrid() {
 
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/Painel/Home/ValidaGrid"
+    const endpoint = "/Painel/Home/ValidaGrid"
     const dados = {
         codPainel: 37,
         session: fastSession
@@ -40,7 +40,7 @@ async function validaGrid() {
 async function atualizaChamadas() {
 
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/Painel/Home/AtualizaChamadas"
+    const endpoint = "/Painel/Home/AtualizaChamadas"
     const dados = {
         codPainel: 37,
         session: fastSession,

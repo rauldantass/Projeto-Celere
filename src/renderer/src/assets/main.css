@@ -585,6 +585,287 @@ body {
   margin: 8px 0 0 !important;
 }
 
+.citySelectorOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 30, 62, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+.citySelectorDialog {
+  width: min(460px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--azul-600);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+
+.citySelectorHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.citySelectorHeader > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.citySelectorIcon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--azul-100);
+  color: var(--azul-800);
+}
+
+.citySelectorHeader h2 {
+  margin: 1px 0 5px;
+  color: var(--azul-900);
+  font-size: 19px;
+}
+
+.citySelectorHeader p {
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.citySelectorClose {
+  min-width: 34px;
+  width: 34px;
+  height: 34px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.citySelectorClose:hover {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.citySelectorOptions {
+  display: grid;
+  gap: 9px;
+}
+
+.citySelectorAdd {
+  display: grid;
+  flex: 0 0 34px;
+  min-width: 34px;
+  width: 34px;
+  height: 34px;
+  margin: -4px 0 0 auto;
+  padding: 0;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.citySelectorAdd:disabled {
+  opacity: 0.45;
+}
+
+.citySelectorRow {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+}
+
+.citySelectorOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  width: auto;
+  min-height: 56px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--azul-500);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  box-shadow: none;
+}
+
+.citySelectorOption svg {
+  flex: 0 0 auto;
+  color: var(--azul-700);
+}
+
+.citySelectorOptionText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.citySelectorOptionText strong {
+  overflow-wrap: anywhere;
+}
+
+.citySelectorOptionText small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.citySelectorOption:hover:not(:disabled) {
+  border-color: var(--verde-500);
+  border-left-color: var(--verde-500);
+  background: var(--verde-50);
+  color: var(--text);
+  box-shadow: none;
+  transform: none;
+}
+
+.citySelectorOption:disabled {
+  opacity: 0.65;
+}
+
+.citySelectorDelete {
+  display: grid;
+  flex: 0 0 44px;
+  min-width: 44px;
+  width: 44px;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #efcecc;
+  border-radius: var(--radius-sm);
+  background: #fff7f6;
+  color: var(--perigo);
+  box-shadow: none;
+}
+
+.citySelectorDelete:hover:not(:disabled) {
+  border-color: var(--perigo);
+  background: var(--perigo-bg);
+  color: var(--perigo);
+  box-shadow: none;
+}
+
+.citySelectorDelete:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.citySelectorForm {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.citySelectorForm label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.citySelectorForm input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.citySelectorForm input:focus {
+  border-color: var(--azul-500);
+  outline: 3px solid rgba(47, 123, 214, 0.18);
+}
+
+.citySelectorEndpointHint,
+.citySelectorMessage {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.citySelectorEndpointHint code {
+  color: var(--azul-800);
+}
+
+.citySelectorFormActions {
+  display: flex;
+  gap: 8px;
+}
+
+.citySelectorSave,
+.citySelectorFormCancel {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.citySelectorFormCancel {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-soft);
+  box-shadow: none;
+}
+
+.citySelectorFormCancel:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.citySelectorCancel {
+  width: 100%;
+  margin: 16px 0 0;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-soft);
+  box-shadow: none;
+}
+
+.citySelectorCancel:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.citySelectorError {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--perigo-bg);
+  color: var(--perigo);
+  font-size: 13px;
+}
+
 /* banner de boas-vindas */
 .heroCard {
   position: relative;
@@ -1883,6 +2164,16 @@ option {
   .container-inferior-horarios {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  @media (max-width: 480px) {
+    .citySelectorDialog {
+      padding: 20px;
+    }
+
+    .citySelectorHeader h2 {
+      font-size: 17px;
+    }
   }
 
   .horariosContainer,
