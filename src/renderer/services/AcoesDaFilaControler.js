@@ -6,7 +6,7 @@ import * as cheerio from "cheerio";
 //BUSCA OS ITENS DO HISTORICO
 export async function itensDoHistorico(CodUsuario){
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/CompartilhadoHistoricoUsuario/BuscaGridIndice"
+    const endpoint = "/CompartilhadoHistoricoUsuario/BuscaGridIndice"
     const data = new Date().toLocaleDateString("pt-BR");
 
     const dados = {
@@ -67,7 +67,7 @@ export async function itensDoHistorico(CodUsuario){
 export async function modalRelatorioUsuario(dados){
 
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/CompartilhadoHistoricoUsuario/ModalRelatorioUsuario"
+    const endpoint = "/CompartilhadoHistoricoUsuario/ModalRelatorioUsuario"
 
     const response = await window.electron.simplePostRequest(endpoint, dados)
     
@@ -77,7 +77,7 @@ export async function modalRelatorioUsuario(dados){
 export async function retornaDadosLogado(){
 
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/Login/RetornaDadosLogado"
+    const endpoint = "/Login/RetornaDadosLogado"
 
     const response = await window.electron.simplePostRequest(endpoint, fastSession)
     return response
@@ -109,7 +109,7 @@ export async function preparaRelatorio(CodUsuario) {
     const fastSession = await window.electron.getFastMedicSession();
 
     const endpoint =
-        "/celere.embudasartes/CompartilhadoRelatorios/PreparaRelatorio";
+        "/CompartilhadoRelatorios/PreparaRelatorio";
 
     const ultimoProntuarioPdf = await itensDoHistorico(CodUsuario);
     const dadosLogado = JSON.parse(await retornaDadosLogado());
@@ -192,7 +192,7 @@ export async function preparaRelatorio(CodUsuario) {
 export async function gerarPDF(guidPrint){
     
     const fastSession = await window.electron.getFastMedicSession();
-    const endpoint = "/celere.embudasartes/rep/Report/PrintPdf2"
+    const endpoint = "/rep/Report/PrintPdf2"
 
     const dados = {
         "guidPrint": guidPrint,
