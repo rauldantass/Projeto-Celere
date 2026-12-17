@@ -236,10 +236,31 @@ app.whenReady().then(async () => {
       }
     })
 
+    const onLoginButtonClick = (event, dados) => {
+      if (event.sender !== loginWindow.webContents) return
+      if (
+        !dados ||
+        typeof dados.nome !== 'string' ||
+        typeof dados.unidade !== 'string'
+      ) {
+        console.error('Não foi possível registrar o clique em Entrar: campos inválidos.')
+        return
+      }
+
+      definirUnidade(dados.nome, dados.unidade)
+    }
+
+    ipcMain.on('login-button-clicked', onLoginButtonClick)
+    loginWindow.once('closed', () => {
+      ipcMain.removeListener('login-button-clicked', onLoginButtonClick)
+    })
+
     loginWindow.loadURL(getCelereUrl())
 
     loginWindow.webContents.on("did-finish-load", () => {
       // [REDACTED]
+      
+
       loginWindow.webContents.executeJavaScript(`
           document.querySelector("#inputUsuario").value = '${login}'
         `)
@@ -248,18 +269,31 @@ app.whenReady().then(async () => {
           document.querySelector("#inputSenha").value = '${senha}'
         `)
 
-      loginWindow.webContents.executeJavaScript(`
-          new Promise((resolve) => {
-              document.querySelector(".btn.-enter").addEventListener("click", () => {
-                  const nome = document.querySelector("#inputUsuario").value;
-                  const unidade = document.querySelector("#inputSenha").value;
+      if (loginWindow.webContents.getURL().toLowerCase().includes("login")){
+        loginWindow.webContents.executeJavaScript(`
+          (() => {
+            if (window.__celereLoginClickListenerInstalled) return;
+            window.__celereLoginClickListenerInstalled = true;
 
-                  resolve({ nome, unidade });
+            document.addEventListener("click", (event) => {
+              const target = event.target;
+              if (!(target instanceof Element) || !target.closest(".btn.-enter")) return;
+
+              const userInput = document.querySelector("#inputUsuario");
+              const unitInput = document.querySelector("#inputSenha");
+              window.electron.registrarCliqueEntrar({
+                nome: userInput ? userInput.value : "",
+                unidade: unitInput ? unitInput.value : ""
               });
-          });
-      `).then(({ nome, unidade }) => {
-          definirUnidade(nome, unidade);
-      });
+            }, true);
+          })();
+        `)
+          .catch((error) => {
+            console.error('Falha ao instalar o listener do botão Entrar:', error)
+          })
+      }
+
+      
       
     })
 
@@ -295,6 +329,11 @@ app.whenReady().then(async () => {
             nome: nome.trim(),
             ocupacao: ocupacao.trim(),
             unidade: unidade.trim()
+          }
+          try {
+            console.log("")
+          } catch (error) {
+            console.error('Falha ao registrar a unidade após o login:', error)
           }
           //- --- - -- - --- - -- - --- - -- - --- - -- 
 
