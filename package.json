@@ -71,5 +71,10 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     }
+  },
+  "allowScripts": {
+    "@firebase/util@1.15.4": true,
+    "protobufjs@7.6.6": true,
+    "esbuild@0.25.12": true
   }
 }

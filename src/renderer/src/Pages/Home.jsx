@@ -254,7 +254,7 @@ function Home() {
 								</button>
 								<button className="moduleTile vermelho" onClick={() => navigate('/Agenda')}>
 									<span className="moduleIcon"><CalendarRange size={22} /></span>
-									<strong>Agenda</strong>
+									<strong>Bloquear Agendas</strong>
 									<span className="moduleDesc">Estenda os bloqueios de horários de um profissional para o restante da agenda.</span>
 								</button>
 							</>
